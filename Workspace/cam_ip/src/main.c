@@ -1,6 +1,6 @@
-/* CAM_IP demo - Arty A7-35T, MicroBlaze, Vitis 2022.2
- * 16 entries, 32-bit keys, AXI4-Lite, 4 registers.
- * UART menu and 12 functional tests matching the AXI VIP test plan.
+/* Chuong trinh minh hoa CAM_IP - Arty A7-35T, MicroBlaze, Vitis 2022.2
+ * 16 o nho, khoa 32 bit, AXI4-Lite, 4 thanh ghi.
+ * Menu UART va 12 bai kiem tra chuc nang theo ke hoach kiem thu AXI VIP.
  */
 #include "platform.h"
 #include "xparameters.h"
@@ -14,7 +14,7 @@
 #elif defined(XPAR_CAM_IP_0_BASEADDR)
 #define CAM_BASE XPAR_CAM_IP_0_BASEADDR
 #else
-/* Address verified in the cam_system Address Editor. */
+/* Dia chi da duoc kiem tra trong Address Editor cua cam_system. */
 #define CAM_BASE 0x44A00000U
 #endif
 
@@ -94,7 +94,7 @@ static int cam_delete(u32 index)
     return wait_done();
 }
 
-/* Software reset clears status/vector, retains KEY, and does not set DONE. */
+/* Reset bang phan mem xoa STATUS va VECTOR, giu KEY va khong bat DONE. */
 static int cam_reset(void)
 {
     u32 i;
@@ -159,12 +159,12 @@ static void result(const char *name, int ok, int *passed)
     if (ok) ++*passed;
 }
 
-/* Tests intentionally overwrite CAM contents. Run only from menu option 6. */
+/* Cac bai kiem tra se ghi de noi dung CAM. Chi chay tu muc 6 cua menu. */
 static void run_tests(void)
 {
     int ok, passed = 0;
     u32 i;
-    xil_printf("\r\n=== CAM HARDWARE TESTS ===\r\n");
+    xil_printf("\r\nCAM HARDWARE TESTS\r\n");
 
     ok = cam_reset();
     reg_write(KEY, 0x12345678U);
@@ -180,7 +180,7 @@ static void run_tests(void)
     result("TC02 WRITE", ok, &passed);
 
     ok = check_search(100U, 0xA6U, 0x00200020U);
-    ok &= check_reg(STATUS, 0xA6U); /* DONE remains set on later reads. */
+    ok &= check_reg(STATUS, 0xA6U); /* DONE van duoc giu o cac lan doc sau. */
     result("TC03 SINGLE HIT AND STICKY DONE", ok, &passed);
 
     ok = check_search(255U, 0x0AU, 0x00200000U);
@@ -211,7 +211,7 @@ static void run_tests(void)
 
     reg_write(STATUS, 0xFFFFFFFFU);
     reg_write(VECTOR, 0xFFFFFFFFU);
-    reg_write(CTRL, 0x53U); /* Invalid WRITE + SEARCH. */
+    reg_write(CTRL, 0x53U); /* Lenh khong hop le: WRITE va SEARCH cung luc. */
     ok = check_reg(CTRL, 0U);
     ok &= check_reg(KEY, 0xABCDEF01U);
     ok &= check_reg(STATUS, 0xA6U);
@@ -230,12 +230,12 @@ static void run_tests(void)
     ok &= check_search(0xA5A5A5A5U, 0x0AU, 0U);
     result("TC12 SOFTWARE RESET", ok, &passed);
 
-    xil_printf("========================================\r\n");
+    xil_printf("\r\n");
     xil_printf("RESULT: %d/12 HARDWARE TESTS PASSED\r\n", passed);
-    xil_printf("========================================\r\n");
+    xil_printf("\r\n");
 }
 
-/* Read a nonempty line; accept CR, LF, or CRLF. Local echo should be off. */
+/* Doc dong khong rong, chap nhan CR, LF hoac CRLF. Nen tat che do tu hien ky tu. */
 static int read_line(char *buf, unsigned cap)
 {
     unsigned n = 0;
@@ -289,7 +289,7 @@ int main(void)
     xil_printf("\r\nCAM_IP - 16 entries, 32-bit key\r\n");
     xil_printf("CAM BASE = 0x%08x\r\n", (u32)CAM_BASE);
     for (;;) {
-        xil_printf("\r\n====== CAM IP DEMO ======\r\n");
+        xil_printf("\r\nCAM IP DEMO\r\n");
         xil_printf("1. Write entry\r\n2. Search key\r\n3. Delete entry\r\n");
         xil_printf("4. Show valid entries\r\n5. Reset CAM\r\n");
         xil_printf("6. Run 12 hardware tests (clears CAM)\r\n");

@@ -33,7 +33,7 @@ begin
             match_vector => match_vector, valid_vector => valid_vector
         );
 
-    -- 100 MHz: 10 ns period
+    -- Xung nhip 100 MHz, chu ky 10 ns
     clock_process : process
     begin
         while not finished loop
@@ -73,7 +73,7 @@ begin
             search_key <= key;
             search_en <= '1';
 
-            -- Edge N: accept the search request.
+            -- Canh len thu N: chap nhan yeu cau tim kiem.
             wait until rising_edge(clk);
             accepted_at := now;
             wait for 1 ns;
@@ -81,7 +81,7 @@ begin
                 report "SEARCH ACCEPT FAILED" severity failure;
             search_en <= '0';
 
-            -- Edge N+1: the registered result must be ready.
+            -- Canh len thu N+1: ket qua da duoc chot vao thanh ghi.
             wait until rising_edge(clk);
             assert now - accepted_at = 10 ns
                 report "CLOCK PERIOD FAILED" severity failure;
@@ -110,7 +110,7 @@ begin
             del_en <= '0';
         end procedure;
     begin
-        -- TC01: Hardware reset and empty memory.
+        -- TC01: Reset phan cung va kiem tra bo nho rong.
         rst_n <= '0';
         wait for 30 ns;
         assert valid_vector = x"0000" and match_vector = x"0000"
@@ -120,47 +120,47 @@ begin
         rst_n <= '1';
         report "TC01 RESET PASSED" severity note;
 
-        -- TC02: Write key 100 at index 5.
+        -- TC02: Ghi khoa 100 tai dia chi 5.
         write_entry(5, x"00000064");
         assert valid_vector = x"0020" report "VALID VECTOR FAILED" severity failure;
         report "TC02 WRITE PASSED" severity note;
 
-        -- TC03: Single hit.
+        -- TC03: Tim thay mot o nho khop.
         search_entry(x"00000064", '1', '0', 5, x"0020");
         report "TC03 SINGLE HIT PASSED" severity note;
 
-        -- TC04: Miss.
+        -- TC04: Khong tim thay khoa.
         search_entry(x"000000FF", '0', '0', 0, x"0000");
         report "TC04 MISS PASSED" severity note;
 
-        -- TC05: Duplicate keys and lowest-index priority.
+        -- TC05: Khoa trung nhau va uu tien dia chi nho nhat.
         write_entry(2, x"00000064");
         search_entry(x"00000064", '1', '1', 2, x"0024");
         report "TC05 MULTI-HIT PASSED" severity note;
 
-        -- TC06: Logical deletion.
+        -- TC06: Xoa logic o nho.
         delete_entry(2);
         assert valid_vector = x"0020" report "DELETE VALID FAILED" severity failure;
         search_entry(x"00000064", '1', '0', 5, x"0020");
         report "TC06 DELETE PASSED" severity note;
 
-        -- TC07: Zero key at index zero, invalid zero entries ignored.
+        -- TC07: Khoa bang 0 tai dia chi 0, bo qua cac o khong hop le.
         write_entry(0, x"00000000");
         search_entry(x"00000000", '1', '0', 0, x"0001");
         report "TC07 ZERO KEY PASSED" severity note;
 
-        -- TC08: Highest index.
+        -- TC08: Kiem tra dia chi lon nhat.
         write_entry(15, x"12345678");
         search_entry(x"12345678", '1', '0', 15, x"8000");
         report "TC08 INDEX 15 PASSED" severity note;
 
-        -- TC09: Overwrite existing entry.
+        -- TC09: Ghi de len o nho da ton tai.
         write_entry(5, x"ABCDEF01");
         search_entry(x"00000064", '0', '0', 0, x"0000");
         search_entry(x"ABCDEF01", '1', '0', 5, x"0020");
         report "TC09 OVERWRITE PASSED" severity note;
 
-        -- TC10: Software reset. Current core clears DONE on reset.
+        -- TC10: Reset bang phan mem. Loi CAM xoa DONE khi reset.
         wait until falling_edge(clk);
         soft_reset <= '1';
         wait until rising_edge(clk);

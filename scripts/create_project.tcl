@@ -1,12 +1,12 @@
-# CAM_IP - Vivado project recreation script
+# CAM_IP - Tep lenh tai tao project Vivado
 # Vivado 2022.2 | Digilent Arty A7-35T
 #
-# From the repository root, using a Vivado-enabled shell:
+# Tu thu muc goc cua kho ma, su dung terminal co Vivado:
 #   vivado -mode batch -source scripts/create_project.tcl -tclargs core
 #   vivado -mode batch -source scripts/create_project.tcl -tclargs vip
 #   vivado -mode batch -source scripts/create_project.tcl -tclargs hw
 #
-# Each mode creates a new project in build/ without overwriting sources.
+# Moi che do tao project moi trong build/ ma khong ghi de ma nguon.
 
 proc cam_require_file {path} {
     if {![file isfile $path]} {
@@ -71,7 +71,7 @@ proc cam_prepare_project {root mode} {
     set_property simulator_language Mixed [current_project]
 
     if {$mode eq "core"} {
-        # Standalone CAM core simulation: only the core and its testbench.
+        # Mo phong loi CAM doc lap: chi gom loi CAM va khoi kiem thu.
         set_property target_language VHDL [current_project]
         import_files -fileset sources_1 -norecurse [list $core_src]
         import_files -fileset sim_1     -norecurse [list $core_tb]
@@ -80,11 +80,11 @@ proc cam_prepare_project {root mode} {
         set_property top tb_cam_core [get_filesets sim_1]
 
     } else {
-        # Both original block designs use Verilog HDL wrappers.
+        # Ca hai thiet ke khoi goc deu dung wrapper Verilog.
         set_property board_part $board [current_project]
         set_property target_language Verilog [current_project]
 
-        # Use a private copy of the packaged CAM IP in the new project.
+        # Dung ban sao rieng cua CAM IP da dong goi trong project moi.
         set ip_parent [file join $project_dir ip_repo]
         file mkdir $ip_parent
         set local_ip [file join $ip_parent cam_ip_1_0]
@@ -92,8 +92,8 @@ proc cam_prepare_project {root mode} {
         set_property ip_repo_paths [list $local_ip] [current_fileset]
         update_ip_catalog
 
-        # Copy the complete block design directory, including XCI files.
-        # Preserve the original block design name and address map.
+        # Sao chep toan bo thu muc thiet ke khoi, bao gom cac file XCI.
+        # Giu nguyen ten thiet ke khoi va so do dia chi goc.
         set bd_parent [file join $project_dir ${name}.srcs sources_1 bd]
         file mkdir $bd_parent
         set local_bd_dir [file join $bd_parent $bd_name]
@@ -115,7 +115,7 @@ proc cam_prepare_project {root mode} {
         set_property top ${bd_name}_wrapper [get_filesets sources_1]
 
         if {$mode eq "vip"} {
-            # Keep the original design_1/axi_vip_0 hierarchy.
+            # Giu nguyen cau truc phan cap design_1/axi_vip_0.
             import_files -fileset sim_1 -norecurse [list $vip_tb]
             set_property top cam_ip_tb [get_filesets sim_1]
         } else {

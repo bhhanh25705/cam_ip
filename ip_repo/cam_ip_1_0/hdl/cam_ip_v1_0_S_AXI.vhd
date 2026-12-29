@@ -118,14 +118,12 @@ architecture arch_imp of cam_ip_v1_0_S_AXI is
 	signal byte_index	: integer;
 	signal aw_en	: std_logic;
 
-	--------------------------------------------------
-	-- CAM USER LOGIC: signal declarations
-	-- CTRL   (0x00): [7:4] entry index, [3:0] command
-	-- KEY    (0x04): 32-bit write/search key
-	-- STATUS (0x08): [8:5] index, [4] multi, [3] miss,
-	--                [2] hit, [1] done, [0] busy
-	-- VECTOR (0x0C): [31:16] valid, [15:0] match
-	--------------------------------------------------
+	-- Khai bao tin hieu logic CAM
+	-- CTRL (0x00): [7:4] dia chi o nho, [3:0] ma lenh
+	-- KEY (0x04): khoa 32 bit dung de ghi hoac tim kiem
+	-- STATUS (0x08): [8:5] dia chi khop, [4] MULTI, [3] MISS,
+	--                 [2] HIT, [1] DONE, [0] BUSY
+	-- VECTOR (0x0C): [31:16] cac o hop le, [15:0] cac o khop
 	signal cmd_accept     : std_logic;
 	signal cmd_pending    : std_logic := '0';
 	signal done_sticky    : std_logic := '0';
@@ -241,13 +239,13 @@ begin
 	  if rising_edge(S_AXI_ACLK) then 
 	    if S_AXI_ARESETN = '0' then
 	      -- slv_reg0 <= (others => '0');
-	      -- CAM USER LOGIC: only KEY is a writable storage register.
+	      -- Logic CAM: chi KEY la thanh ghi luu tru cho phep ghi.
 	      slv_reg1 <= (others => '0');
 	      -- slv_reg2 <= (others => '0');
 	      -- slv_reg3 <= (others => '0');
 	    else
 	      loc_addr := axi_awaddr(ADDR_LSB + OPT_MEM_ADDR_BITS downto ADDR_LSB);
-	      -- CAM USER LOGIC: accept only aligned offsets in the four-register map.
+	      -- Logic CAM: chi chap nhan dia chi can le trong vung 4 thanh ghi.
 	      -- if (slv_reg_wren = '1') then
 	      if (slv_reg_wren = '1' and
 	          axi_awaddr(1 downto 0) = "00" and
@@ -259,7 +257,7 @@ begin
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 0
 	                -- slv_reg0(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
-	                null; -- CAM USER LOGIC: handled by command logic or read-only view
+	                null; -- Logic CAM: xu ly bang logic lenh hoac gia tri chi doc
 	              end if;
 	            end loop;
 	          when b"01" =>
@@ -276,7 +274,7 @@ begin
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 2
 	                -- slv_reg2(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
-	                null; -- CAM USER LOGIC: handled by command logic or read-only view
+	                null; -- Logic CAM: xu ly bang logic lenh hoac gia tri chi doc
 	              end if;
 	            end loop;
 	          when b"11" =>
@@ -285,7 +283,7 @@ begin
 	                -- Respective byte enables are asserted as per write strobes                   
 	                -- slave registor 3
 	                -- slv_reg3(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
-	                null; -- CAM USER LOGIC: handled by command logic or read-only view
+	                null; -- Logic CAM: xu ly bang logic lenh hoac gia tri chi doc
 	              end if;
 	            end loop;
 	          when others =>
@@ -336,7 +334,7 @@ begin
 	      axi_arready <= '0';
 	      axi_araddr  <= (others => '1');
 	    else
-	      -- CAM USER LOGIC: do not accept another read while RVALID is pending.
+	      -- Logic CAM: khong tiep nhan lan doc moi khi RVALID dang cho.
 	      -- if (axi_arready = '0' and S_AXI_ARVALID = '1') then
 	      if (axi_arready = '0' and S_AXI_ARVALID = '1' and axi_rvalid = '0') then
 	        -- indicates that the slave has acceped the valid read address
@@ -399,7 +397,7 @@ begin
 	      when others =>
 	        reg_data_out  <= (others => '0');
 	    end case;
-	    -- CAM USER LOGIC: unmapped or unaligned reads return zero.
+	    -- Logic CAM: doc dia chi ngoai vung hoac khong can le tra ve 0.
 	    if axi_araddr(1 downto 0) /= "00" or unsigned(axi_araddr) > 12 then
 	        reg_data_out <= (others => '0');
 	    end if;
@@ -425,24 +423,22 @@ begin
 
 	-- Add user logic here
 
-	--------------------------------------------------
-	-- CAM USER LOGIC: register views and command decode
-	--------------------------------------------------
+	-- Logic CAM: gia tri thanh ghi va giai ma lenh
 	assert C_S_AXI_DATA_WIDTH = 32
 	    report "CAM IP requires a 32-bit AXI data bus" severity failure;
 	assert C_S_AXI_ADDR_WIDTH >= 4
 	    report "CAM IP requires at least 4 AXI address bits" severity failure;
 
-	-- CTRL is write-only. Reading it returns zero.
-	-- STATUS and VECTOR are driven only by the CAM logic below.
+	-- CTRL chi cho phep ghi, doc se tra ve 0.
+	-- STATUS va VECTOR chi duoc tao boi logic CAM ben duoi.
 	slv_reg0 <= (others => '0');
 	slv_reg2 <= (31 downto 9 => '0') & cam_index & cam_multi_hit &
 	            cam_miss & cam_hit & done_sticky & status_busy;
 	slv_reg3 <= cam_valid & cam_match;
 
-	-- Keep the original AXI write handshake. Decode a command only
-	-- on an accepted CTRL write, with byte lane 0 enabled.
-	-- Reject multi-command values and commands issued while busy.
+	-- Giu nguyen co che bat tay ghi AXI. Chi giai ma lenh
+	-- khi giao dich ghi CTRL duoc chap nhan va byte 0 duoc phep ghi.
+	-- Tu choi gia tri chua nhieu lenh va lenh phat khi CAM dang ban.
 	status_busy <= cmd_pending or cam_busy;
 	cmd_accept <= '1' when S_AXI_ARESETN = '1' and slv_reg_wren = '1'
 	    and unsigned(axi_awaddr) = 0 and S_AXI_WSTRB(0) = '1'
@@ -458,12 +454,10 @@ begin
 	cam_del_en     <= cmd_accept when S_AXI_WDATA(3 downto 0) = "0100" else '0';
 	cam_soft_reset <= cmd_accept when S_AXI_WDATA(3 downto 0) = "1000" else '0';
 
-	--------------------------------------------------
-	-- CAM USER LOGIC: sticky DONE for software polling
-	--------------------------------------------------
-	-- Core DONE is a one-cycle pulse. Keep it in STATUS until the
-	-- next accepted command or reset. Software reset clears status,
-	-- retains KEY, and does not generate a core DONE pulse.
+	-- Logic CAM: giu co DONE de phan mem tham do
+	-- DONE cua loi CAM la xung dai mot chu ky. Giu bit DONE trong STATUS
+	-- den khi nhan lenh hop le tiep theo hoac reset. Reset bang phan mem
+	-- xoa trang thai, giu KEY va khong tao xung DONE tu loi CAM.
 	process (S_AXI_ACLK)
 	begin
 	    if rising_edge(S_AXI_ACLK) then
@@ -484,9 +478,7 @@ begin
 	    end if;
 	end process;
 
-	--------------------------------------------------
-	-- CAM USER LOGIC: instantiate the verified CAM core
-	--------------------------------------------------
+	-- Logic CAM: khoi tao thanh phan loi CAM da kiem tra
 	U_CAM : entity work.cam_core
 	    port map (
 	        clk          => S_AXI_ACLK,
