@@ -83,7 +83,7 @@ Minh chứng bổ sung: [đóng gói IP](images/ip_packaging.png) · [cấu hìn
 |AXI UART Lite|`0x40600000`|64 KiB|
 |Bộ nhớ cục bộ MicroBlaze|`0x00000000`|64 KiB|
 
-Vùng 64 KiB được ánh xạ cho ngoại vi CAM; IP sử dụng bốn thanh ghi 32 bit tại 16 byte đầu tiên, không phải một mảng bộ nhớ CAM dung lượng 64 KiB.
+Vùng 64 KiB là phạm vi địa chỉ được ánh xạ cho ngoại vi CAM trong Address Editor, không phải dung lượng lưu trữ của CAM. Giao tiếp AXI4-Lite của CAM IP trong thiết kế này có bus địa chỉ nội bộ 4 bit (C_S_AXI_ADDR_WIDTH = 4), cung cấp bốn thanh ghi 32 bit tại các offset chuẩn `0x00`, `0x04`, `0x08` và `0x0C`. Phần mềm chỉ sử dụng các offset này tính từ địa chỉ cơ sở của CAM IP.
 
 Xem Address Editor: [mô phỏng AXI VIP](images/axi_vip_address.png) · [hệ thống MicroBlaze](images/address_editor.png).
 
@@ -208,35 +208,35 @@ Báo cáo chi tiết: [Utilization](utilization_impl.rpt) · [Hierarchical Utili
 ## 6\. Cấu trúc repository
 
 ```text
-cam\\\_ip/
-├── ip\\\_repo/cam\\\_ip\\\_1\\\_0/
+cam_ip/
+├── ip_repo/cam_ip_1_0/
 │   ├── hdl/
-│   │   ├── cam\\\_core.vhd
-│   │   ├── cam\\\_ip\\\_v1\\\_0.vhd
-│   │   └── cam\\\_ip\\\_v1\\\_0\\\_S\\\_AXI.vhd
-│   ├── src/tb\\\_cam\\\_core.vhd
+│   │   ├── cam_core.vhd
+│   │   ├── cam_ip_v1_0.vhd
+│   │   └── cam_ip_v1_0_S_AXI.vhd
+│   ├── src/tb_cam_core.vhd
 │   ├── bd/
 │   ├── drivers/
-│   ├── example\\\_designs/
+│   ├── example_designs/
 │   ├── xgui/
 │   └── component.xml
-├── cam\\\_ip\\\_sim/
-│   ├── cam\\\_ip\\\_sim.xpr
-│   └── cam\\\_ip\\\_sim.srcs/
-│       ├── sim\\\_1/new/cam\\\_ip\\\_tb.sv
-│       └── sources\\\_1/bd/design\\\_1/
-├── cam\\\_system/
-│   ├── cam\\\_system.xpr
-│   └── cam\\\_system.srcs/sources\\\_1/bd/system/
-├── Workspace/cam\\\_ip/src/
+├── cam_ip_sim/
+│   ├── cam_ip_sim.xpr
+│   └── cam_ip_sim.srcs/
+│       ├── sim_1/new/cam_ip_tb.sv
+│       └── sources_1/bd/design_1/
+├── cam_system/
+│   ├── cam_system.xpr
+│   └── cam_system.srcs/sources_1/bd/system/
+├── Workspace/cam_ip/src/
 │   ├── main.c
 │   ├── platform.c
 │   ├── platform.h
-│   ├── platform\\\_config.h
+│   ├── platform_config.h
 │   └── lscript.ld
-├── scripts/create\\\_project.tcl
+├── scripts/create_project.tcl
 ├── images/
-├── \\\*.rpt
+├── *.rpt
 ├── .gitignore
 └── README.md
 ```
@@ -261,8 +261,8 @@ cam\\\_ip/
 Tải mã nguồn:
 
 ```bash
-git clone https://github.com/bhhanh25705/cam\\\_ip.git
-cd cam\\\_ip
+git clone https://github.com/bhhanh25705/cam_ip.git
+cd cam_ip
 ```
 
 ### 7.2. Tạo lại project bằng Tcl
@@ -270,24 +270,24 @@ cd cam\\\_ip
 Mở terminal đã thiết lập môi trường Vivado tại thư mục gốc repository và chạy lệnh tương ứng:
 
 ```bash
-vivado -mode batch -source scripts/create\\\_project.tcl -tclargs core
-vivado -mode batch -source scripts/create\\\_project.tcl -tclargs vip
-vivado -mode batch -source scripts/create\\\_project.tcl -tclargs hw
+vivado -mode batch -source scripts/create_project.tcl -tclargs core
+vivado -mode batch -source scripts/create_project.tcl -tclargs vip
+vivado -mode batch -source scripts/create_project.tcl -tclargs hw
 ```
 
 |Đối số|Project được tạo trong `build/`|Top|
 |-|-|-|
-|`core`|`cam\\\_core\\\_sim`|`tb\\\_cam\\\_core` (simulation)|
-|`vip`|`cam\\\_ip\\\_sim`|`cam\\\_ip\\\_tb` (simulation)|
-|`hw`|`cam\\\_system`|`system\\\_wrapper` (design)|
+|`core`|`cam_core_sim`|`tb_cam_core` (simulation)|
+|`vip`|`cam_ip_sim`|`cam_ip_tb` (simulation)|
+|`hw`|`cam_system`|`system_wrapper` (design)|
 
 Script không ghi đè project đã tồn tại. Các bước tạo project đã được kiểm tra về cú pháp và đường dẫn bằng môi trường mô phỏng lệnh Tcl; quy trình tái tạo từ script chưa được chạy kiểm chứng đầy đủ trên Vivado thực tế. Nếu gặp lỗi, sử dụng project `.xpr` và các bước thủ công bên dưới.
 
 ### 7.3. Chạy mô phỏng
 
-**CAM Core:** tạo project RTL, thêm `cam\\\_core.vhd` vào Design Sources, thêm `tb\\\_cam\\\_core.vhd` vào Simulation Sources và chọn `tb\\\_cam\\\_core` làm simulation top.
+**CAM Core:** tạo project RTL, thêm `cam_core.vhd` vào Design Sources, thêm `tb_cam_core.vhd` vào Simulation Sources và chọn `tb_cam_core` làm simulation top.
 
-**AXI VIP:** mở `cam\\\_ip\\\_sim.xpr` hoặc project tương ứng trong `build/`. Nếu cần, đặt lại IP Repository thành `ip\\\_repo/cam\\\_ip\\\_1\\\_0`, sau đó Validate Design, Generate Output Products và Create HDL Wrapper cho `design\\\_1`. Đặt Simulator Language là Mixed, giữ tên `design\\\_1`, `design\\\_1\\\_wrapper` và `axi\\\_vip\\\_0` để khớp testbench.
+**AXI VIP:** mở `cam_ip_sim.xpr` hoặc project tương ứng trong `build/`. Nếu cần, đặt lại IP Repository thành `ip_repo/cam_ip_1_0`, sau đó Validate Design, Generate Output Products và Create HDL Wrapper cho `design_1`. Đặt Simulator Language là Mixed, giữ tên `design_1`, `design_1_wrapper` và `axi_vip_0` để khớp testbench.
 
 Chọn **Run Simulation → Run Behavioral Simulation → Run All** và kiểm tra Tcl Console:
 
@@ -300,11 +300,11 @@ Hai dòng kết quả thuộc hai project mô phỏng riêng.
 
 ### 7.4. Chạy trên Arty A7-35T
 
-1. Mở `cam\\\_system.xpr` hoặc project phần cứng được tạo bởi Tcl. Thiết lập IP Repository nếu Vivado chưa nhận CAM IP; kiểm tra Board Part và địa chỉ CAM IP là `0x44A00000`.
-2. Validate Design, Generate Output Products và tạo HDL Wrapper `system\\\_wrapper` nếu chưa có.
+1. Mở `cam_system.xpr` hoặc project phần cứng được tạo bởi Tcl. Thiết lập IP Repository nếu Vivado chưa nhận CAM IP; kiểm tra Board Part và địa chỉ CAM IP là `0x44A00000`.
+2. Validate Design, Generate Output Products và tạo HDL Wrapper `system_wrapper` nếu chưa có.
 3. Chạy Synthesis, Implementation, Generate Bitstream. Export Hardware với tùy chọn Include bitstream để tạo XSA.
-4. Trên Vitis, tạo Platform Project từ XSA, sử dụng `microblaze\\\_0` với hệ điều hành `standalone`. Kiểm tra stdin/stdout trong BSP được cấu hình cho UART Lite.
-5. Tạo Application Project, nhập các file trong `Workspace/cam\\\_ip/src/`, kiểm tra linker script phù hợp với bộ nhớ cục bộ 64 KiB rồi build ứng dụng.
+4. Trên Vitis, tạo Platform Project từ XSA, sử dụng `microblaze_0` với hệ điều hành `standalone`. Kiểm tra stdin/stdout trong BSP được cấu hình cho UART Lite.
+5. Tạo Application Project, nhập các file trong `Workspace/cam_ip/src/`, kiểm tra linker script phù hợp với bộ nhớ cục bộ 64 KiB rồi build ứng dụng.
 6. Kết nối board qua USB, nạp bitstream, chạy ứng dụng ELF. Mở Serial Terminal, chọn đúng cổng COM và cấu hình **9600 baud, 8N1** theo IP UART Lite.
 7. Sử dụng menu để ghi, tìm kiếm, xóa, xem các mục hợp lệ, reset hoặc chạy bộ kiểm thử. Lựa chọn Run tests thay đổi dữ liệu đang lưu trong CAM.
 
