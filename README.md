@@ -5,7 +5,7 @@
 Môn học: Thiết kế hệ thống nhúng - Khoa Điện tử - Vi mạch, Học viện Kỹ thuật Mật mã  
 Giảng viên hướng dẫn: ThS. Nguyễn Thanh Ngọc
 
-[Báo cáo PDF](report/Bao_cao_CAM_IP.pdf) · [Mã nguồn IP](ip_repo/cam_ip_1_0/) · [Chương trình Vitis](Workspace/cam_ip/src/) · [Ảnh minh chứng](images/)
+[Mã nguồn IP](ip_repo/cam_ip_1_0/) · [Chương trình Vitis](Workspace/cam_ip/src/) · [Ảnh minh chứng](images/)
 
 ## 1\. Giới thiệu
 
@@ -208,36 +208,35 @@ Báo cáo chi tiết: [Utilization](utilization_impl.rpt) · [Hierarchical Utili
 ## 6\. Cấu trúc repository
 
 ```text
-cam\_ip/
-├── ip\_repo/cam\_ip\_1\_0/
+cam\\\_ip/
+├── ip\\\_repo/cam\\\_ip\\\_1\\\_0/
 │   ├── hdl/
-│   │   ├── cam\_core.vhd
-│   │   ├── cam\_ip\_v1\_0.vhd
-│   │   └── cam\_ip\_v1\_0\_S\_AXI.vhd
-│   ├── src/tb\_cam\_core.vhd
+│   │   ├── cam\\\_core.vhd
+│   │   ├── cam\\\_ip\\\_v1\\\_0.vhd
+│   │   └── cam\\\_ip\\\_v1\\\_0\\\_S\\\_AXI.vhd
+│   ├── src/tb\\\_cam\\\_core.vhd
 │   ├── bd/
 │   ├── drivers/
-│   ├── example\_designs/
+│   ├── example\\\_designs/
 │   ├── xgui/
 │   └── component.xml
-├── cam\_ip\_sim/
-│   ├── cam\_ip\_sim.xpr
-│   └── cam\_ip\_sim.srcs/
-│       ├── sim\_1/new/cam\_ip\_tb.sv
-│       └── sources\_1/bd/design\_1/
-├── cam\_system/
-│   ├── cam\_system.xpr
-│   └── cam\_system.srcs/sources\_1/bd/system/
-├── Workspace/cam\_ip/src/
+├── cam\\\_ip\\\_sim/
+│   ├── cam\\\_ip\\\_sim.xpr
+│   └── cam\\\_ip\\\_sim.srcs/
+│       ├── sim\\\_1/new/cam\\\_ip\\\_tb.sv
+│       └── sources\\\_1/bd/design\\\_1/
+├── cam\\\_system/
+│   ├── cam\\\_system.xpr
+│   └── cam\\\_system.srcs/sources\\\_1/bd/system/
+├── Workspace/cam\\\_ip/src/
 │   ├── main.c
 │   ├── platform.c
 │   ├── platform.h
-│   ├── platform\_config.h
+│   ├── platform\\\_config.h
 │   └── lscript.ld
-├── scripts/create\_project.tcl
+├── scripts/create\\\_project.tcl
 ├── images/
-├── report/Bao\_cao\_CAM\_IP.pdf
-├── \*.rpt
+├── \\\*.rpt
 ├── .gitignore
 └── README.md
 ```
@@ -262,8 +261,8 @@ cam\_ip/
 Tải mã nguồn:
 
 ```bash
-git clone https://github.com/bhhanh25705/cam\_ip.git
-cd cam\_ip
+git clone https://github.com/bhhanh25705/cam\\\_ip.git
+cd cam\\\_ip
 ```
 
 ### 7.2. Tạo lại project bằng Tcl
@@ -271,24 +270,24 @@ cd cam\_ip
 Mở terminal đã thiết lập môi trường Vivado tại thư mục gốc repository và chạy lệnh tương ứng:
 
 ```bash
-vivado -mode batch -source scripts/create\_project.tcl -tclargs core
-vivado -mode batch -source scripts/create\_project.tcl -tclargs vip
-vivado -mode batch -source scripts/create\_project.tcl -tclargs hw
+vivado -mode batch -source scripts/create\\\_project.tcl -tclargs core
+vivado -mode batch -source scripts/create\\\_project.tcl -tclargs vip
+vivado -mode batch -source scripts/create\\\_project.tcl -tclargs hw
 ```
 
 |Đối số|Project được tạo trong `build/`|Top|
 |-|-|-|
-|`core`|`cam\_core\_sim`|`tb\_cam\_core` (simulation)|
-|`vip`|`cam\_ip\_sim`|`cam\_ip\_tb` (simulation)|
-|`hw`|`cam\_system`|`system\_wrapper` (design)|
+|`core`|`cam\\\_core\\\_sim`|`tb\\\_cam\\\_core` (simulation)|
+|`vip`|`cam\\\_ip\\\_sim`|`cam\\\_ip\\\_tb` (simulation)|
+|`hw`|`cam\\\_system`|`system\\\_wrapper` (design)|
 
 Script không ghi đè project đã tồn tại. Các bước tạo project đã được kiểm tra về cú pháp và đường dẫn bằng môi trường mô phỏng lệnh Tcl; quy trình tái tạo từ script chưa được chạy kiểm chứng đầy đủ trên Vivado thực tế. Nếu gặp lỗi, sử dụng project `.xpr` và các bước thủ công bên dưới.
 
 ### 7.3. Chạy mô phỏng
 
-**CAM Core:** tạo project RTL, thêm `cam\_core.vhd` vào Design Sources, thêm `tb\_cam\_core.vhd` vào Simulation Sources và chọn `tb\_cam\_core` làm simulation top.
+**CAM Core:** tạo project RTL, thêm `cam\\\_core.vhd` vào Design Sources, thêm `tb\\\_cam\\\_core.vhd` vào Simulation Sources và chọn `tb\\\_cam\\\_core` làm simulation top.
 
-**AXI VIP:** mở `cam\_ip\_sim.xpr` hoặc project tương ứng trong `build/`. Nếu cần, đặt lại IP Repository thành `ip\_repo/cam\_ip\_1\_0`, sau đó Validate Design, Generate Output Products và Create HDL Wrapper cho `design\_1`. Đặt Simulator Language là Mixed, giữ tên `design\_1`, `design\_1\_wrapper` và `axi\_vip\_0` để khớp testbench.
+**AXI VIP:** mở `cam\\\_ip\\\_sim.xpr` hoặc project tương ứng trong `build/`. Nếu cần, đặt lại IP Repository thành `ip\\\_repo/cam\\\_ip\\\_1\\\_0`, sau đó Validate Design, Generate Output Products và Create HDL Wrapper cho `design\\\_1`. Đặt Simulator Language là Mixed, giữ tên `design\\\_1`, `design\\\_1\\\_wrapper` và `axi\\\_vip\\\_0` để khớp testbench.
 
 Chọn **Run Simulation → Run Behavioral Simulation → Run All** và kiểm tra Tcl Console:
 
@@ -301,11 +300,11 @@ Hai dòng kết quả thuộc hai project mô phỏng riêng.
 
 ### 7.4. Chạy trên Arty A7-35T
 
-1. Mở `cam\_system.xpr` hoặc project phần cứng được tạo bởi Tcl. Thiết lập IP Repository nếu Vivado chưa nhận CAM IP; kiểm tra Board Part và địa chỉ CAM IP là `0x44A00000`.
-2. Validate Design, Generate Output Products và tạo HDL Wrapper `system\_wrapper` nếu chưa có.
+1. Mở `cam\\\_system.xpr` hoặc project phần cứng được tạo bởi Tcl. Thiết lập IP Repository nếu Vivado chưa nhận CAM IP; kiểm tra Board Part và địa chỉ CAM IP là `0x44A00000`.
+2. Validate Design, Generate Output Products và tạo HDL Wrapper `system\\\_wrapper` nếu chưa có.
 3. Chạy Synthesis, Implementation, Generate Bitstream. Export Hardware với tùy chọn Include bitstream để tạo XSA.
-4. Trên Vitis, tạo Platform Project từ XSA, sử dụng `microblaze\_0` với hệ điều hành `standalone`. Kiểm tra stdin/stdout trong BSP được cấu hình cho UART Lite.
-5. Tạo Application Project, nhập các file trong `Workspace/cam\_ip/src/`, kiểm tra linker script phù hợp với bộ nhớ cục bộ 64 KiB rồi build ứng dụng.
+4. Trên Vitis, tạo Platform Project từ XSA, sử dụng `microblaze\\\_0` với hệ điều hành `standalone`. Kiểm tra stdin/stdout trong BSP được cấu hình cho UART Lite.
+5. Tạo Application Project, nhập các file trong `Workspace/cam\\\_ip/src/`, kiểm tra linker script phù hợp với bộ nhớ cục bộ 64 KiB rồi build ứng dụng.
 6. Kết nối board qua USB, nạp bitstream, chạy ứng dụng ELF. Mở Serial Terminal, chọn đúng cổng COM và cấu hình **9600 baud, 8N1** theo IP UART Lite.
 7. Sử dụng menu để ghi, tìm kiếm, xóa, xem các mục hợp lệ, reset hoặc chạy bộ kiểm thử. Lựa chọn Run tests thay đổi dữ liệu đang lưu trong CAM.
 
