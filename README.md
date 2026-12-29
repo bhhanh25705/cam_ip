@@ -64,7 +64,7 @@ Nếu có nhiều khóa trùng nhau, IP trả về chỉ số nhỏ nhất và g
 
 ### 2.2. Tích hợp MicroBlaze
 
-!\[Block Design hệ thống MicroBlaze](images/system\_bd.png)
+![Block Design hệ thống MicroBlaze](images/system_bd.png)
 
 *Hệ thống MicroBlaze tích hợp CAM IP, AXI UART Lite và bộ nhớ cục bộ.*
 
@@ -145,7 +145,7 @@ Nếu chỉ mục 5 khớp khóa, kết quả thu được:
 
 ### 4.1. Mô phỏng CAM Core
 
-!\[Dạng sóng và kết quả kiểm thử CAM Core](images/cam\_core\_pass.png)
+![Dạng sóng và kết quả kiểm thử CAM Core](images/cam_core_pass.png)
 
 Testbench xác nhận `ALL CAM CORE TESTS PASSED` ở thời điểm 276 ns. Trên dạng sóng, yêu cầu SEARCH đầu tiên được tiếp nhận tại cạnh clock 45 ns, DONE và HIT được chốt tại cạnh 55 ns; trường hợp tìm kiếm không khớp cũng có độ trễ 10 ns.
 
@@ -153,15 +153,15 @@ Xem thêm: [dạng sóng tổng thể](images/cam_core_waveform.png).
 
 ### 4.2. Mô phỏng AXI VIP
 
-!\[Block Design mô phỏng AXI VIP](images/axi\_vip\_bd.png)
+![Block Design mô phỏng AXI VIP](images/axi_vip_bd.png)
 
-!\[Kết quả 12 ca kiểm thử AXI VIP](images/axi\_vip\_pass.png)
+![Kết quả 12 ca kiểm thử AXI VIP](images/axi_vip_pass.png)
 
 AXI VIP hoạt động ở chế độ master, phát các giao dịch đọc/ghi thanh ghi của CAM IP. Bộ kiểm thử xác nhận cả 12 trường hợp tại 10 085 ns, bao gồm khóa trùng lặp, ghi đè, khóa bằng 0, mục nhớ 15, cả 16 mục khớp, truy cập thanh ghi chỉ đọc và reset phần mềm.
 
 ### 4.3. Kiểm thử trên FPGA qua XSCT
 
-!\[Kiểm tra thanh ghi CAM trên FPGA bằng XSCT](images/xsct\_debug.png)
+![Kiểm tra thanh ghi CAM trên FPGA bằng XSCT](images/xsct_debug.png)
 
 Trong lần kiểm tra trực tiếp, sau khi ghi khóa `0xABCDEF01` và phát SEARCH, IP trả về:
 
@@ -189,7 +189,7 @@ CAM IP sử dụng khoảng 1,41% LUT và 1,60% Slice Register của FPGA. Lõi 
 
 ### 5.2. Định thời và công suất
 
-!\[Timing Summary sau Implementation](images/timing\_summary.png)
+![Timing Summary sau Implementation](images/timing_summary.png)
 
 |Chỉ tiêu|Kết quả|
 |-|-:|
