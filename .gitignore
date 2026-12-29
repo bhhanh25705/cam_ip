@@ -1,0 +1,51 @@
+# Vivado generated directories
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+.Xil/
+ip_user_files/
+managed_ip_project/
+
+# Vivado generated files
+*.jou
+*.log
+*.str
+*.wdb
+*.dcp
+*.bit
+*.ltx
+*.backup
+
+# Vitis generated directories
+.metadata/
+Debug/
+Release/
+.Xil/
+
+# Compiled files
+*.elf
+*.o
+*.a
+*.d
+*.map
+
+# Windows
+desktop.ini
+Thumbs.db
+# Keep only the packaged CAM IP
+/ip_repo/*
+!/ip_repo/cam_ip_1_0/
+
+# Keep only Vitis application sources
+/Workspace/*
+!/Workspace/cam_ip/
+/Workspace/cam_ip/*
+!/Workspace/cam_ip/src/
+# Temporary project directories
+*.tmp/*.xsa
+
+*.tmp/
+*.xsa
