@@ -49,7 +49,7 @@ entity cam_core is
 end cam_core;
 
 architecture Behavioral of cam_core is
-    -- 16 o nho, moi o 32 bit
+    -- 16 entries, 32 bits per entry
     type cam_array is array (0 to 15) of
         std_logic_vector(31 downto 0);
     signal memory : cam_array := (others => (others => '0'));
@@ -65,7 +65,7 @@ begin
     busy <= busy_reg;
     valid_vector <= valid_reg;
 
-    -- 16 bo so sanh bang nhau hoat dong song song
+    -- 16 parallel equality comparators
     GEN_COMPARE : for i in 0 to 15 generate
         equality_vector(i) <= '1'
             when memory(i) = search_key_reg else '0';
@@ -73,7 +73,7 @@ begin
 
     match_comb <= equality_vector and valid_reg;
 
-    -- Bo nho, dieu khien va ket qua tim kiem duoc chot vao thanh ghi
+    -- Memory, control and registered search results
     process(clk)
         variable found     : std_logic;
         variable multi     : std_logic;
@@ -82,7 +82,7 @@ begin
         if rising_edge(clk) then
             done <= '0';
 
-            -- Reset phan cung dong bo, tich cuc muc thap
+            -- Hardware reset (synchronous, active low)
             if rst_n = '0' then
                 memory         <= (others => (others => '0'));
                 valid_reg      <= (others => '0');
@@ -94,13 +94,13 @@ begin
                 match_index    <= (others => '0');
                 match_vector   <= (others => '0');
 
-            -- Hoan tat tim kiem tai chu ky N+1, bo qua lenh moi
+            -- Complete search at clock N+1; ignore new commands
             elsif busy_reg = '1' then
                 found     := '0';
                 multi     := '0';
                 first_idx := 0;
 
-                -- Uu tien dia chi khop nho nhat
+                -- Lowest matching index has priority
                 for i in 0 to 15 loop
                     if match_comb(i) = '1' then
                         if found = '0' then
@@ -120,7 +120,7 @@ begin
                 busy_reg     <= '0';
                 done         <= '1';
 
-            -- Reset bang phan mem
+            -- Software reset
             elsif soft_reset = '1' and wr_en = '0'
                 and del_en = '0' and search_en = '0' then
                 memory         <= (others => (others => '0'));
@@ -133,7 +133,7 @@ begin
                 match_index    <= (others => '0');
                 match_vector   <= (others => '0');
 
-            -- Ghi du lieu vao o nho
+            -- Write an entry
             elsif wr_en = '1' and del_en = '0'
                 and search_en = '0' and soft_reset = '0' then
                 memory(to_integer(unsigned(wr_addr))) <= wr_key;
@@ -145,7 +145,7 @@ begin
                 match_vector <= (others => '0');
                 done         <= '1';
 
-            -- Xoa logic o nho
+            -- Logical delete
             elsif del_en = '1' and wr_en = '0'
                 and search_en = '0' and soft_reset = '0' then
                 valid_reg(to_integer(unsigned(del_addr))) <= '0';
@@ -156,7 +156,7 @@ begin
                 match_vector <= (others => '0');
                 done         <= '1';
 
-            -- Chap nhan lenh tim kiem tai chu ky N
+            -- Accept search at clock N
             elsif search_en = '1' and wr_en = '0'
                 and del_en = '0' and soft_reset = '0' then
                 search_key_reg <= search_key;

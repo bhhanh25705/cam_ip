@@ -24,7 +24,7 @@ import design_1_axi_vip_0_0_pkg::*;
 
 module cam_ip_tb;
 
-    // Dia chi co so va do lech dia chi cac thanh ghi
+    // ??a ch? c? s? và offset các thanh ghi
     localparam xil_axi_ulong BASE = 32'hC0000000;
     localparam bit [31:0] CTRL   = 32'h0;
     localparam bit [31:0] KEY    = 32'h4;
@@ -36,10 +36,10 @@ module cam_ip_tb;
     xil_axi_prot_t prot = 0;
     int passed = 0;
 
-    // Tao xung nhip 100 MHz, chu ky 10 ns
+    // T?o clock 100 MHz, chu k? 10 ns
     always #5ns aclk = ~aclk;
 
-    // Khoi tao khoi can kiem thu
+    // Kh?i t?o kh?i c?n ki?m th?
     design_1_wrapper DUT (
         .aclk_0(aclk),
         .aresetn_0(aresetn)
@@ -47,7 +47,7 @@ module cam_ip_tb;
 
     design_1_axi_vip_0_0_mst_t master_agent;
 
-    // Ghi du lieu vao thanh ghi qua AXI
+    // Ghi d? li?u vào thanh ghi qua AXI
     task automatic wr(input bit [31:0] offset,
                       input bit [31:0] data);
         xil_axi_resp_t resp;
@@ -61,7 +61,7 @@ module cam_ip_tb;
                    offset, resp);
     endtask
 
-    // Doc du lieu tu thanh ghi qua AXI
+    // ??c d? li?u t? thanh ghi qua AXI
     task automatic rd(input bit [31:0] offset,
                       output bit [31:0] data);
         xil_axi_resp_t resp;
@@ -75,7 +75,7 @@ module cam_ip_tb;
                    offset, resp);
     endtask
 
-    // So sanh gia tri doc duoc voi gia tri mong muon
+    // So sánh giá tr? ??c ???c v?i giá tr? mong mu?n
     task automatic check_reg(input bit [31:0] offset,
                              input bit [31:0] expected);
         bit [31:0] actual;
@@ -87,8 +87,8 @@ module cam_ip_tb;
                    offset, expected, actual);
     endtask
 
-    // Cho CAM xu ly xong
-    // STATUS[1] la DONE, STATUS[0] la BUSY
+    // Ch? CAM x? lý xong
+    // STATUS[1] là DONE, STATUS[0] là BUSY
     task automatic wait_done;
         bit [31:0] status_word;
 
@@ -103,8 +103,8 @@ module cam_ip_tb;
                status_word);
     endtask
 
-    // Ghi khoa vao o nho co dia chi idx
-    // CTRL[7:4] chua dia chi, CTRL[3:0] chua ma lenh
+    // Ghi khóa vào ô nh? có ??a ch? idx
+    // CTRL[7:4] ch?a ??a ch?, CTRL[3:0] ch?a mã l?nh
     task automatic write_entry(input bit [3:0] idx,
                                input bit [31:0] key);
         wr(KEY, key);
@@ -115,7 +115,7 @@ module cam_ip_tb;
         check_reg(STATUS, 32'h00000002);
     endtask
 
-    // Xoa o nho tai dia chi idx
+    // Xóa ô nh? t?i ??a ch? idx
     task automatic delete_entry(input bit [3:0] idx);
 
         wr(CTRL, {24'b0, idx, 4'b0100});
@@ -125,11 +125,11 @@ module cam_ip_tb;
         check_reg(STATUS, 32'h00000002);
     endtask
 
-    // Tim kiem khoa va kiem tra ket qua tra ve
-    // STATUS[8:5]: dia chi khop
+    // Tìm ki?m khóa và ki?m tra k?t qu? tr? v?
+    // STATUS[8:5]: ??a ch? kh?p
     // STATUS[4]: MULTI, STATUS[3]: MISS, STATUS[2]: HIT
-    // VECTOR[31:16]: cac o nho hop le
-    // VECTOR[15:0]: cac o nho khop khoa
+    // VECTOR[31:16]: các ô nh? h?p l?
+    // VECTOR[15:0]: các ô nh? kh?p khóa
     task automatic search_entry(
         input bit [31:0] key,
         input bit [3:0] exp_index,
@@ -146,7 +146,7 @@ module cam_ip_tb;
 
         wait_done();
 
-        // Tao gia tri STATUS mong muon
+        // T?o giá tr? STATUS mong mu?n
         exp_status = {
             23'b0,
             exp_index,
@@ -164,13 +164,13 @@ module cam_ip_tb;
                  key, exp_status, {exp_valid, exp_match});
     endtask
 
-    // Tang bo dem khi mot bai kiem thu thanh cong
+    // T?ng b? ??m khi m?t bài ki?m th? thành công
     task automatic pass_case(input string name);
         passed++;
         $display("PASS: %s", name);
     endtask
 
-    // Gioi han thoi gian mo phong de tranh bi treo
+    // Gi?i h?n th?i gian mô ph?ng ?? tránh b? treo
     initial begin
         #100000ns;
         $fatal(1,
@@ -179,7 +179,7 @@ module cam_ip_tb;
 
     initial begin
 
-        // Khoi tao AXI VIP o che do master
+        // Kh?i t?o AXI VIP ? ch? ?? Master
         master_agent = new(
             "master vip agent",
             DUT.design_1_i.axi_vip_0.inst.IF
@@ -187,13 +187,13 @@ module cam_ip_tb;
 
         master_agent.start_master();
 
-        // Reset he thong truoc khi kiem thu
+        // Reset h? th?ng tr??c khi ki?m th?
         #200ns;
         @(negedge aclk);
         aresetn = 1;
         #50ns;
 
-        // TC01: Kiem tra reset va doc ghi thanh ghi KEY
+        // TC01: Ki?m tra reset và ??c ghi thanh ghi KEY
         check_reg(CTRL,   32'h0);
         check_reg(KEY,    32'h0);
         check_reg(STATUS, 32'h0);
@@ -205,7 +205,7 @@ module cam_ip_tb;
         pass_case("TC01 RESET AND KEY READBACK");
 
 
-        // TC02: Ghi khoa 100 vao o nho so 5
+        // TC02: Ghi khóa 100 vào ô nh? s? 5
         write_entry(4'd5, 32'h00000064);
 
         check_reg(VECTOR, 32'h00200000);
@@ -214,7 +214,7 @@ module cam_ip_tb;
         pass_case("TC02 WRITE");
 
 
-        // TC03: Tim kiem khoa vua ghi tai dia chi 5
+        // TC03: Tìm ki?m khóa v?a ghi t?i ??a ch? 5
         search_entry(
             32'h00000064,
             4'd5,
@@ -224,7 +224,7 @@ module cam_ip_tb;
             16'h0020
         );
 
-        // Kiem tra DONE van duoc giu sau nhieu chu ky xung nhip
+        // Ki?m tra DONE v?n ???c gi? sau nhi?u chu k? clock
         repeat (10) @(posedge aclk);
 
         check_reg(STATUS, 32'h000000A6);
@@ -232,7 +232,7 @@ module cam_ip_tb;
         pass_case("TC03 SINGLE HIT AND STICKY DONE");
 
 
-        // TC04: Tim kiem khoa khong co trong CAM
+        // TC04: Tìm ki?m khóa không có trong CAM
         search_entry(
             32'h000000FF,
             4'd0,
@@ -245,8 +245,8 @@ module cam_ip_tb;
         pass_case("TC04 MISS");
 
 
-        // TC05: Ghi cung mot khoa vao hai o nho
-        // Khi co nhieu ket qua, uu tien dia chi nho nhat
+        // TC05: Ghi cùng m?t khóa vào hai ô nh?
+        // Khi có nhi?u k?t qu?, ?u tiên ??a ch? nh? nh?t
         write_entry(4'd2, 32'h00000064);
 
         search_entry(
@@ -261,8 +261,8 @@ module cam_ip_tb;
         pass_case("TC05 MULTI-HIT AND PRIORITY");
 
 
-        // TC06: Xoa o nho so 2
-        // Sau khi xoa, khoa chi con khop tai dia chi 5
+        // TC06: Xóa ô nh? s? 2
+        // Sau khi xóa, khóa ch? còn kh?p t?i ??a ch? 5
         delete_entry(4'd2);
 
         check_reg(VECTOR, 32'h00200000);
@@ -279,7 +279,7 @@ module cam_ip_tb;
         pass_case("TC06 DELETE");
 
 
-        // TC07: Kiem tra khoa bang 0 tai dia chi 0
+        // TC07: Ki?m tra khóa b?ng 0 t?i ??a ch? 0
         write_entry(4'd0, 32'h0);
 
         search_entry(
@@ -294,7 +294,7 @@ module cam_ip_tb;
         pass_case("TC07 ZERO KEY AND INDEX ZERO");
 
 
-        // TC08: Kiem tra o nho co dia chi lon nhat
+        // TC08: Ki?m tra ô nh? có ??a ch? l?n nh?t
         write_entry(4'd15, 32'h12345678);
 
         search_entry(
@@ -309,10 +309,10 @@ module cam_ip_tb;
         pass_case("TC08 INDEX 15");
 
 
-        // TC09: Ghi de khoa moi vao o nho so 5
+        // TC09: Ghi ?è khóa m?i vào ô nh? s? 5
         write_entry(4'd5, 32'hABCDEF01);
 
-        // Khoa cu khong con khop
+        // Khóa c? không còn kh?p
         search_entry(
             32'h00000064,
             4'd0,
@@ -322,7 +322,7 @@ module cam_ip_tb;
             16'h0000
         );
 
-        // Tim kiem khoa moi
+        // Tìm ki?m khóa m?i
         search_entry(
             32'hABCDEF01,
             4'd5,
@@ -335,12 +335,12 @@ module cam_ip_tb;
         pass_case("TC09 OVERWRITE");
 
 
-        // TC10: Kiem tra thanh ghi chi doc va lenh khong hop le
-        // Cac thao tac nay khong lam thay doi du lieu
+        // TC10: Ki?m tra thanh ghi ch? ??c và l?nh không h?p l?
+        // Các thao tác này không làm thay ??i d? li?u
         wr(STATUS, 32'hFFFFFFFF);
         wr(VECTOR, 32'hFFFFFFFF);
 
-        // Lenh sai do kich hoat WRITE va SEARCH cung luc
+        // L?nh sai do kích ho?t WRITE và SEARCH cùng lúc
         wr(CTRL, 32'h00000053);
 
         check_reg(CTRL,   32'h0);
@@ -351,11 +351,11 @@ module cam_ip_tb;
         pass_case("TC10 READ-ONLY AND INVALID COMMAND");
 
 
-        // TC11: Ghi cung mot khoa vao toan bo 16 o nho
+        // TC11: Ghi cùng m?t khóa vào toàn b? 16 ô nh?
         for (int i = 0; i < 16; i++)
             write_entry(i[3:0], 32'hA5A5A5A5);
 
-        // Kiem tra tat ca 16 o nho deu khop
+        // Ki?m tra t?t c? 16 ô nh? ??u kh?p
         search_entry(
             32'hA5A5A5A5,
             4'd0,
@@ -368,9 +368,9 @@ module cam_ip_tb;
         pass_case("TC11 ALL 16 ENTRIES MATCH");
 
 
-        // TC12: Kiem tra reset bang phan mem
-        // Reset xoa CAM va trang thai nhung giu nguyen KEY
-        // Lenh reset khong bat co DONE
+        // TC12: Ki?m tra reset b?ng ph?n m?m
+        // Reset xóa CAM và tr?ng thái nh?ng gi? nguyên KEY
+        // L?nh reset không b?t c? DONE
         wr(CTRL, 32'h00000008);
 
         repeat (4) @(posedge aclk);
@@ -379,7 +379,7 @@ module cam_ip_tb;
         check_reg(VECTOR, 32'h0);
         check_reg(KEY, 32'hA5A5A5A5);
 
-        // Sau reset, khong con o nho nao hop le
+        // Sau reset, không còn ô nh? nào h?p l?
         search_entry(
             32'hA5A5A5A5,
             4'd0,
@@ -392,7 +392,7 @@ module cam_ip_tb;
         pass_case("TC12 SOFTWARE RESET");
 
 
-        // In ket qua tong hop va ket thuc mo phong
+        // In k?t qu? t?ng h?p và k?t thúc mô ph?ng
         $display("KET QUA: TAT CA DUNG - %0d/12 AXI TESTS PASSED",
                  passed);
 
